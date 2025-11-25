@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>repository: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">testcontainers-demo/repository/user_repository.go (83.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// repository/user_repository.go
+package repository
+
+import (
+        "database/sql"
+        "fmt"
+        "testcontainers-demo/models"
+)
+
+// UserRepository handles database operations for users
+type UserRepository struct {
+        db *sql.DB
+}
+
+// NewUserRepository creates a new user repository
+func NewUserRepository(db *sql.DB) *UserRepository <span class="cov8" title="1">{
+        return &amp;UserRepository{db: db}
+}</span>
+
+// GetByID retrieves a user by their ID
+func (r *UserRepository) GetByID(id int) (*models.User, error) <span class="cov8" title="1">{
+        query := "SELECT id, email, name, created_at FROM users WHERE id = $1"
+
+        var user models.User
+        err := r.db.QueryRow(query, id).Scan(
+                &amp;user.ID,
+                &amp;user.Email,
+                &amp;user.Name,
+                &amp;user.CreatedAt,
+        )
+
+        if err == sql.ErrNoRows </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("user not found")
+        }</span>
+        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to get user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return &amp;user, nil</span>
+}
+
+// GetByEmail retrieves a user by their email
+func (r *UserRepository) GetByEmail(email string) (*models.User, error) <span class="cov8" title="1">{
+        query := "SELECT id, email, name, created_at FROM users WHERE email = $1"
+
+        var user models.User
+        err := r.db.QueryRow(query, email).Scan(
+                &amp;user.ID,
+                &amp;user.Email,
+                &amp;user.Name,
+                &amp;user.CreatedAt,
+        )
+
+        if err == sql.ErrNoRows </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("user not found")
+        }</span>
+        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to get user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return &amp;user, nil</span>
+}
+
+// Create inserts a new user
+func (r *UserRepository) Create(email, name string) (*models.User, error) <span class="cov8" title="1">{
+        query := `
+                INSERT INTO users (email, name)
+                VALUES ($1, $2)
+                RETURNING id, email, name, created_at
+        `
+
+        var user models.User
+        err := r.db.QueryRow(query, email, name).Scan(
+                &amp;user.ID,
+                &amp;user.Email,
+                &amp;user.Name,
+                &amp;user.CreatedAt,
+        )
+
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("failed to create user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return &amp;user, nil</span>
+}
+
+// Update modifies an existing user
+func (r *UserRepository) Update(id int, email, name string) error <span class="cov8" title="1">{
+        query := "UPDATE users SET email = $1, name = $2 WHERE id = $3"
+
+        result, err := r.db.Exec(query, email, name, id)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to update user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">rowsAffected, err := result.RowsAffected()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get rows affected: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">if rowsAffected == 0 </span><span class="cov8" title="1">{
+                return fmt.Errorf("user not found")
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Delete removes a user
+func (r *UserRepository) Delete(id int) error <span class="cov8" title="1">{
+        query := "DELETE FROM users WHERE id = $1"
+
+        result, err := r.db.Exec(query, id)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to delete user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">rowsAffected, err := result.RowsAffected()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get rows affected: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">if rowsAffected == 0 </span><span class="cov8" title="1">{
+                return fmt.Errorf("user not found")
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// List retrieves all users
+func (r *UserRepository) List() ([]models.User, error) <span class="cov8" title="1">{
+        query := "SELECT id, email, name, created_at FROM users ORDER BY id"
+
+        rows, err := r.db.Query(query)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to list users: %w", err)
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+
+        var users []models.User
+        for rows.Next() </span><span class="cov8" title="1">{
+                var user models.User
+                err := rows.Scan(&amp;user.ID, &amp;user.Email, &amp;user.Name, &amp;user.CreatedAt)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to scan user: %w", err)
+                }</span>
+                <span class="cov8" title="1">users = append(users, user)</span>
+        }
+
+        <span class="cov8" title="1">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error iterating users: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return users, nil</span>
+}
+
+// FindByNamePattern finds users whose name matches a pattern (case-insensitive)
+func (r *UserRepository) FindByNamePattern(pattern string) ([]models.User, error) <span class="cov8" title="1">{
+        query := "SELECT id, email, name, created_at FROM users WHERE name ILIKE $1 ORDER BY name"
+
+        rows, err := r.db.Query(query, pattern)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to find users by pattern: %w", err)
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+
+        var users []models.User
+        for rows.Next() </span><span class="cov8" title="1">{
+                var user models.User
+                err := rows.Scan(&amp;user.ID, &amp;user.Email, &amp;user.Name, &amp;user.CreatedAt)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to scan user: %w", err)
+                }</span>
+                <span class="cov8" title="1">users = append(users, user)</span>
+        }
+
+        <span class="cov8" title="1">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error iterating users: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return users, nil</span>
+}
+
+// CountUsers returns the total number of users
+func (r *UserRepository) CountUsers() (int, error) <span class="cov8" title="1">{
+        query := "SELECT COUNT(*) FROM users"
+
+        var count int
+        err := r.db.QueryRow(query).Scan(&amp;count)
+        if err != nil </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("failed to count users: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return count, nil</span>
+}
+
+// GetRecentUsers returns users created in the last N days
+func (r *UserRepository) GetRecentUsers(days int) ([]models.User, error) <span class="cov8" title="1">{
+        query := `
+                SELECT id, email, name, created_at
+                FROM users
+                WHERE created_at &gt;= NOW() - INTERVAL '1 day' * $1
+                ORDER BY created_at DESC
+        `
+
+        rows, err := r.db.Query(query, days)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to get recent users: %w", err)
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+
+        var users []models.User
+        for rows.Next() </span><span class="cov8" title="1">{
+                var user models.User
+                err := rows.Scan(&amp;user.ID, &amp;user.Email, &amp;user.Name, &amp;user.CreatedAt)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to scan user: %w", err)
+                }</span>
+                <span class="cov8" title="1">users = append(users, user)</span>
+        }
+
+        <span class="cov8" title="1">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error iterating users: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return users, nil</span>
+}</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
